@@ -8,6 +8,11 @@ import { join, resolve } from "node:path";
 const PITCH =
   "Doomscroll ($DOOM) monetizes your 3 a.m. doomscrolling by paying you in the exact currency of your regret.";
 
+// The bounty gate: entry.txt must be 1–160 characters. Guard it at runtime so
+// a future edit to PITCH that overshoots the gate fails loudly instead of
+// silently producing a rejected entry.
+const MAX_CHARS = 160;
+
 function outputDir(): string {
   const fromEnv = process.env.MAKEFUN_OUTPUT_DIR;
   if (fromEnv && fromEnv.trim().length > 0) {
@@ -18,6 +23,12 @@ function outputDir(): string {
 }
 
 function main(): void {
+  if (PITCH.length === 0 || PITCH.length > MAX_CHARS) {
+    console.error(
+      `PITCH is ${PITCH.length} characters; the gate requires 1–${MAX_CHARS}.`,
+    );
+    process.exit(1);
+  }
   const dir = outputDir();
   mkdirSync(dir, { recursive: true });
   const target = join(dir, "entry.txt");
